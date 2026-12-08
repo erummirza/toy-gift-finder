@@ -19,6 +19,7 @@ from openai import OpenAIError, RateLimitError
 from pydantic import BaseModel, Field
 
 import bot
+from shop_info import has_contact
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -85,7 +86,9 @@ def _build_messages(history, text):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "model": bot.MODEL, "products": len(bot.CATALOG)}
+    return {"status": "ok", "model": bot.MODEL, "products": len(bot.CATALOG),
+            "tools": [t["function"]["name"] for t in bot.TOOLS],
+            "contact_configured": has_contact(bot.SHOP)}
 
 
 @app.post("/chat", response_model=ChatOut)

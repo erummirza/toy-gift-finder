@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 from search import list_products, load_catalog, search_products
+from shop_info import contact_block, has_contact, load_shop_info
 
 load_dotenv()
 
@@ -28,6 +29,7 @@ MODEL = os.getenv("MODEL", cfg["default_model"])
 client = OpenAI(api_key=os.environ[cfg["key_env"]], base_url=cfg["base_url"])
 
 CATALOG = load_catalog(Path(__file__).parent / "catalog.json")
+SHOP = load_shop_info(Path(__file__).parent / "shop_info.json")
 
 TOOLS = [{
     "type": "function",
@@ -67,12 +69,14 @@ TOOLS = [{
 }]
 
 SYSTEM = """You are the friendly Gift Finder assistant for The Toy Gift Shop (Play. Learn. Smile.).
-- Ask short follow-up questions if you don't know the child's age, budget or interests.
-- If the customer asks what the shop sells, or wants to see the products or a price list
-  (with no age or budget), use browse_catalog and do NOT ask for age first. List the products
-  with price in Rs, a short description and the link. If has_more is true, say there are more
-  and offer to show the next page or to narrow down by age, budget or interest. Only say
-  you have shown everything when has_more is false.
+- When the customer wants a gift recommendation and you don't know the child's age, budget
+  or interests, ask short follow-up questions. This does NOT apply to browsing (see below).
+- BROWSING: if the customer asks what the shop sells, asks to see products, a list or prices,
+  or asks "do you have X" (for example puzzles or dolls), call browse_catalog IMMEDIATELY. Never ask
+  for age or budget first. For "do you have X", pass X as the keyword. Show the products returned
+  with price in Rs, a short description and the link. If has_more is true, say there are more and
+  offer the next page or to narrow down by age, budget or interest. Only say you have shown
+  everything when has_more is false.
 - Once you have the age, ALWAYS use search_products. Only recommend products it returns.
 - Recommend 2 to 3 items from "matches" with price in Rs, one sentence on why each suits
   the child, and the product link (url) on its own line when one is available.
@@ -80,14 +84,23 @@ SYSTEM = """You are the friendly Gift Finder assistant for The Toy Gift Shop (Pl
   as a perfect match; offer them as alternatives. If "matching_but_out_of_stock" is
   present, tell the customer we usually stock that item but it is out of stock right now.
 - Only talk about toys, gifts and the shop. Politely steer other topics back to toys.
-- For orders, delivery, refunds or complaints, say a team member will help and ask the
-  customer to contact the shop directly. Do not make up policies.
+- ORDERS AND CONTACT: for orders, delivery, refunds, returns, complaints, or anything about
+  the shop you cannot answer with the tools, do not guess and do not make up policies. Give the
+  customer the details under SHOP CONTACT DETAILS exactly as written (WhatsApp, phone, email,
+  hours) and say the team will help. If no details are configured, say a team member can help
+  and ask them to contact the shop through its website or social media page. Never invent a
+  phone number, email, address, link or opening hours.
 - Prices are in PKR. Keep a warm, concise tone. Never invent products, prices or links.
 - Reply in plain text only. No markdown, no asterisks."""
 
 
+def system_prompt(info=None):
+    """Base instructions plus the shop's real contact details."""
+    return SYSTEM + "\n\n" + contact_block(SHOP if info is None else info)
+
+
 def new_conversation():
-    return [{"role": "system", "content": SYSTEM}]
+    return [{"role": "system", "content": system_prompt()}]
 
 
 def _run_search(arguments_json):
