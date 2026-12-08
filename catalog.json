@@ -1,0 +1,195 @@
+[
+  {
+    "id": 1,
+    "name": "Wooden Alphabet Blocks",
+    "price": 1500,
+    "min_age": 2,
+    "max_age": 5,
+    "tags": [
+      "learning",
+      "blocks",
+      "alphabet"
+    ],
+    "skills": [],
+    "description": "Chunky wooden blocks with letters and pictures.",
+    "in_stock": true,
+    "url": "https://example.com/products/wooden-alphabet-blocks"
+  },
+  {
+    "id": 2,
+    "name": "Jumbo Dinosaur Puzzle (100 pcs)",
+    "price": 1800,
+    "min_age": 5,
+    "max_age": 8,
+    "tags": [
+      "dinosaur",
+      "puzzle",
+      "animals"
+    ],
+    "skills": [],
+    "description": "Large floor puzzle with colorful dinosaurs.",
+    "in_stock": true,
+    "url": "https://example.com/products/jumbo-dinosaur-puzzle"
+  },
+  {
+    "id": 3,
+    "name": "Build-a-Dino Construction Set",
+    "price": 3200,
+    "min_age": 6,
+    "max_age": 10,
+    "tags": [
+      "dinosaur",
+      "building",
+      "stem"
+    ],
+    "skills": [],
+    "description": "Snap-together dinosaur kit with 120 pieces.",
+    "in_stock": true,
+    "url": "https://example.com/products/build-a-dino-construction-set"
+  },
+  {
+    "id": 4,
+    "name": "Junior Science Lab Kit",
+    "price": 4500,
+    "min_age": 8,
+    "max_age": 12,
+    "tags": [
+      "science",
+      "experiments",
+      "stem"
+    ],
+    "skills": [],
+    "description": "20 safe experiments including volcano and crystals.",
+    "in_stock": true,
+    "url": "https://example.com/products/junior-science-lab-kit"
+  },
+  {
+    "id": 5,
+    "name": "Art & Craft Creativity Box",
+    "price": 2500,
+    "min_age": 4,
+    "max_age": 9,
+    "tags": [
+      "art",
+      "craft",
+      "drawing",
+      "creative"
+    ],
+    "skills": [],
+    "description": "Crayons, paints, stickers and craft paper.",
+    "in_stock": true,
+    "url": "https://example.com/products/art-craft-creativity-box"
+  },
+  {
+    "id": 6,
+    "name": "Remote Control Monster Car",
+    "price": 5500,
+    "min_age": 6,
+    "max_age": 12,
+    "tags": [
+      "cars",
+      "remote control",
+      "vehicles"
+    ],
+    "skills": [],
+    "description": "Rechargeable off-road RC car.",
+    "in_stock": true,
+    "url": "https://example.com/products/remote-control-monster-car"
+  },
+  {
+    "id": 7,
+    "name": "Family Board Game: Treasure Island",
+    "price": 2800,
+    "min_age": 6,
+    "max_age": 14,
+    "tags": [
+      "board game",
+      "family",
+      "adventure"
+    ],
+    "skills": [],
+    "description": "Adventure board game for 2 to 4 players.",
+    "in_stock": true,
+    "url": "https://example.com/products/family-board-game-treasure-island"
+  },
+  {
+    "id": 8,
+    "name": "Soft Plush Teddy Bear (40 cm)",
+    "price": 1200,
+    "min_age": 0,
+    "max_age": 6,
+    "tags": [
+      "plush",
+      "teddy",
+      "soft toy"
+    ],
+    "skills": [],
+    "description": "Extra soft, washable teddy bear.",
+    "in_stock": true,
+    "url": "https://example.com/products/soft-plush-teddy-bear-40cm"
+  },
+  {
+    "id": 9,
+    "name": "Doll House with Furniture",
+    "price": 6000,
+    "min_age": 3,
+    "max_age": 8,
+    "tags": [
+      "dolls",
+      "pretend play",
+      "house"
+    ],
+    "skills": [],
+    "description": "Two-floor doll house with 20 accessories.",
+    "in_stock": true,
+    "url": "https://example.com/products/doll-house-with-furniture"
+  },
+  {
+    "id": 10,
+    "name": "Beginner Robot Coding Toy",
+    "price": 7500,
+    "min_age": 7,
+    "max_age": 12,
+    "tags": [
+      "robot",
+      "coding",
+      "stem"
+    ],
+    "skills": [],
+    "description": "Programmable robot that teaches basic coding.",
+    "in_stock": false,
+    "url": "https://example.com/products/beginner-robot-coding-toy"
+  },
+  {
+    "id": 11,
+    "name": "Musical Toy Piano",
+    "price": 3000,
+    "min_age": 2,
+    "max_age": 6,
+    "tags": [
+      "music",
+      "piano",
+      "instrument"
+    ],
+    "skills": [],
+    "description": "Colorful 25-key piano with songs.",
+    "in_stock": true,
+    "url": "https://example.com/products/musical-toy-piano"
+  },
+  {
+    "id": 12,
+    "name": "Football Set (Size 3 + Pump)",
+    "price": 1600,
+    "min_age": 5,
+    "max_age": 12,
+    "tags": [
+      "football",
+      "sports",
+      "outdoor"
+    ],
+    "skills": [],
+    "description": "Durable football with pump.",
+    "in_stock": true,
+    "url": "https://example.com/products/football-set-size-3-with-pump"
+  }
+]

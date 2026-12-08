@@ -1,0 +1,121 @@
+"""Gift Finder brain: model client, tool definition, and the agent loop."""
+import json
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+from openai import OpenAI
+
+from search import load_catalog, search_products
+
+load_dotenv()
+
+PROVIDERS = {
+    "gemini": {
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "key_env": "GEMINI_API_KEY",
+        "default_model": "gemini-3.5-flash",
+    },
+    "grok": {
+        "base_url": "https://api.x.ai/v1",
+        "key_env": "XAI_API_KEY",
+        "default_model": "grok-4",
+    },
+}
+
+cfg = PROVIDERS[os.getenv("PROVIDER", "gemini").lower()]
+MODEL = os.getenv("MODEL", cfg["default_model"])
+client = OpenAI(api_key=os.environ[cfg["key_env"]], base_url=cfg["base_url"])
+
+CATALOG = load_catalog(Path(__file__).parent / "catalog.json")
+
+TOOLS = [{
+    "type": "function",
+    "function": {
+        "name": "search_products",
+        "description": ("Search The Toy Gift Shop catalog by child's age, budget (PKR) "
+                        "and interests. Handles synonyms and plurals."),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "age": {"type": "integer", "description": "Child's age in years"},
+                "max_price": {"type": "integer", "description": "Maximum budget in PKR"},
+                "interests": {"type": "array", "items": {"type": "string"},
+                              "description": "Short keywords for what the child likes, "
+                                             "e.g. dinosaur, art, science, cars. You may "
+                                             "add 1 or 2 closely related words."},
+            },
+            "required": ["age"],
+        },
+    },
+}]
+
+SYSTEM = """You are the friendly Gift Finder assistant for The Toy Gift Shop (Play. Learn. Smile.).
+- Ask short follow-up questions if you don't know the child's age, budget or interests.
+- Once you have the age, ALWAYS use search_products. Only recommend products it returns.
+- Recommend 2 to 3 items from "matches" with price in Rs, one sentence on why each suits
+  the child, and the product link (url) on its own line when one is available.
+- If "matches" is empty, say so honestly. Never present "other_options" or "cheapest_for_age"
+  as a perfect match; offer them as alternatives. If "matching_but_out_of_stock" is
+  present, tell the customer we usually stock that item but it is out of stock right now.
+- Only talk about toys, gifts and the shop. Politely steer other topics back to toys.
+- For orders, delivery, refunds or complaints, say a team member will help and ask the
+  customer to contact the shop directly. Do not make up policies.
+- Prices are in PKR. Keep a warm, concise tone. Never invent products, prices or links.
+- Reply in plain text only. No markdown, no asterisks."""
+
+
+def new_conversation():
+    return [{"role": "system", "content": SYSTEM}]
+
+
+def _run_search(arguments_json):
+    """Run the search tool safely; never let bad model arguments crash the bot."""
+    try:
+        args = json.loads(arguments_json or "{}")
+        age = int(args["age"])
+        max_price = int(args["max_price"]) if args.get("max_price") else None
+        interests = args.get("interests") or []
+        if isinstance(interests, str):
+            interests = [interests]
+        return search_products(CATALOG, age=age, max_price=max_price, interests=interests)
+    except (ValueError, KeyError, TypeError):
+        return {"error": "Invalid arguments. Ask the customer for the child's age."}
+
+
+def run_turn(messages, max_steps=4):
+    """Send `messages` (already ending with the user's message) to the model, run any
+    tool calls, append everything to `messages`, and return the final reply text.
+    Raises openai.OpenAIError on API failures."""
+    for _ in range(max_steps):
+        resp = client.chat.completions.create(model=MODEL, messages=messages, tools=TOOLS)
+        msg = resp.choices[0].message
+
+        if not msg.tool_calls:
+            text = msg.content or "Sorry, I could not find an answer. Please try again."
+            messages.append({"role": "assistant", "content": text})
+            return text
+
+        # Gemini 3 attaches a "thought signature" (extra_content) to each tool call.
+        # It MUST be sent back unchanged, or the API returns a 400 error.
+        tool_calls = []
+        for tc in msg.tool_calls:
+            call = {"id": tc.id, "type": "function",
+                    "function": {"name": tc.function.name,
+                                 "arguments": tc.function.arguments}}
+            extra = getattr(tc, "extra_content", None) or \
+                (getattr(tc, "model_extra", None) or {}).get("extra_content")
+            if extra:
+                call["extra_content"] = extra
+            tool_calls.append(call)
+        messages.append({"role": "assistant", "content": msg.content,
+                         "tool_calls": tool_calls})
+
+        for tc in msg.tool_calls:
+            result = _run_search(tc.function.arguments)
+            messages.append({"role": "tool", "tool_call_id": tc.id,
+                             "content": json.dumps(result)})
+
+    text = "Sorry, I am having trouble right now. Please try again."
+    messages.append({"role": "assistant", "content": text})
+    return text
