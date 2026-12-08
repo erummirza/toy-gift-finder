@@ -6,7 +6,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from search import load_catalog, search_products
+from search import list_products, load_catalog, search_products
 
 load_dotenv()
 
@@ -48,10 +48,31 @@ TOOLS = [{
             "required": ["age"],
         },
     },
+}, {
+    "type": "function",
+    "function": {
+        "name": "browse_catalog",
+        "description": ("List the shop's in-stock products with price and description, "
+                        "for any age and budget, a page at a time. Use when the customer "
+                        "asks what the shop sells or wants to see the products or price list."),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "keyword": {"type": "string",
+                            "description": "Optional word to narrow the list, e.g. puzzle, dolls, science"},
+                "page": {"type": "integer", "description": "Page number, starting at 1"},
+            },
+        },
+    },
 }]
 
 SYSTEM = """You are the friendly Gift Finder assistant for The Toy Gift Shop (Play. Learn. Smile.).
 - Ask short follow-up questions if you don't know the child's age, budget or interests.
+- If the customer asks what the shop sells, or wants to see the products or a price list
+  (with no age or budget), use browse_catalog and do NOT ask for age first. List the products
+  with price in Rs, a short description and the link. If has_more is true, say there are more
+  and offer to show the next page or to narrow down by age, budget or interest. Only say
+  you have shown everything when has_more is false.
 - Once you have the age, ALWAYS use search_products. Only recommend products it returns.
 - Recommend 2 to 3 items from "matches" with price in Rs, one sentence on why each suits
   the child, and the product link (url) on its own line when one is available.
@@ -83,6 +104,19 @@ def _run_search(arguments_json):
         return {"error": "Invalid arguments. Ask the customer for the child's age."}
 
 
+def _run_tool(name, arguments_json):
+    """Run whichever tool the model asked for."""
+    if name == "search_products":
+        return _run_search(arguments_json)
+    if name == "browse_catalog":
+        try:
+            args = json.loads(arguments_json or "{}")
+            return list_products(CATALOG, keyword=args.get("keyword"), page=args.get("page") or 1)
+        except (ValueError, TypeError):
+            return {"error": "Invalid arguments."}
+    return {"error": f"Unknown tool: {name}"}
+
+
 def run_turn(messages, max_steps=4):
     """Send `messages` (already ending with the user's message) to the model, run any
     tool calls, append everything to `messages`, and return the final reply text.
@@ -112,7 +146,7 @@ def run_turn(messages, max_steps=4):
                          "tool_calls": tool_calls})
 
         for tc in msg.tool_calls:
-            result = _run_search(tc.function.arguments)
+            result = _run_tool(tc.function.name, tc.function.arguments)
             messages.append({"role": "tool", "tool_call_id": tc.id,
                              "content": json.dumps(result)})
 

@@ -142,3 +142,30 @@ def search_products(catalog, age, max_price=None, interests=None, limit=5):
                                        sorted(stocked_in_budget,
                                               key=lambda p: p["price"])[:3]]
     return result
+
+
+def list_products(catalog, keyword=None, page=1, page_size=8):
+    """Browse the shop: in-stock products, any age or budget, a page at a time.
+    Optional keyword (synonyms and plurals work) narrows the list."""
+    items = [p for p in catalog if p["in_stock"]]
+    if keyword and str(keyword).strip():
+        terms = expand(keyword)
+        items = [p for p in items if _weight(p, terms)]
+    total = len(items)
+    try:
+        page = max(1, int(page))
+    except (TypeError, ValueError):
+        page = 1
+    start = (page - 1) * page_size
+    chunk = items[start:start + page_size]
+    result = {
+        "total_matching_in_stock": total,
+        "page": page,
+        "showing": f"{start + 1}-{start + len(chunk)}" if chunk else "none",
+        "has_more": start + page_size < total,
+        "products": [_brief(p) for p in chunk],
+    }
+    if not chunk:
+        result["note"] = ("No products found for this keyword." if page == 1
+                          else "No more products. That was the end of the list.")
+    return result
