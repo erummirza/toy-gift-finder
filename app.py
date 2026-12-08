@@ -1,11 +1,16 @@
-"""Gift Finder web API.   Run: uv run uvicorn app:app --reload"""
+"""Gift Finder web API (stateless: works on Vercel, Render or any host).
+Run locally:  uv run uvicorn app:app --reload
+
+The browser keeps the conversation and sends it with every message, so the server
+needs no memory between requests.
+"""
 import logging
 import os
 import threading
 import time
-import uuid
 from collections import defaultdict, deque
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -20,10 +25,9 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("giftfinder")
 
 BASE = Path(__file__).parent
-SESSION_TTL = 30 * 60          # forget a conversation after 30 minutes idle
-MAX_USER_TURNS = 30            # messages per conversation
+MAX_HISTORY = 20               # most recent messages the server will use
 RATE_LIMIT = 15                # requests ...
-RATE_WINDOW = 60               # ... per this many seconds, per visitor
+RATE_WINDOW = 60               # ... per this many seconds, per visitor (best effort)
 
 app = FastAPI(title="Toy Gift Shop - Gift Finder")
 
@@ -32,17 +36,20 @@ app.add_middleware(CORSMiddleware, allow_origins=origins,
                    allow_methods=["GET", "POST"], allow_headers=["*"])
 
 _lock = threading.Lock()
-_sessions = {}                       # session_id -> {"messages": [...], "last": ts, "turns": n}
-_hits = defaultdict(deque)           # visitor -> recent request timestamps
+_hits = defaultdict(deque)     # visitor -> recent request timestamps (per server instance)
+
+
+class Turn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=2000)
 
 
 class ChatIn(BaseModel):
     message: str = Field(min_length=1, max_length=500)
-    session_id: str | None = None
+    history: list[Turn] = Field(default_factory=list)
 
 
 class ChatOut(BaseModel):
-    session_id: str
     reply: str
 
 
@@ -52,6 +59,7 @@ def _visitor(request: Request):
 
 
 def _check_rate(visitor):
+    # Best effort only: on serverless hosts each instance has its own counter.
     now = time.time()
     with _lock:
         q = _hits[visitor]
@@ -62,26 +70,18 @@ def _check_rate(visitor):
         q.append(now)
 
 
-def _get_session(session_id):
-    now = time.time()
-    with _lock:
-        for sid in [s for s, v in _sessions.items() if now - v["last"] > SESSION_TTL]:
-            del _sessions[sid]
-        if session_id and session_id in _sessions:
-            sess = _sessions[session_id]
-        else:
-            session_id = uuid.uuid4().hex
-            sess = {"messages": bot.new_conversation(), "last": now, "turns": 0}
-            _sessions[session_id] = sess
-        sess["last"] = now
-        return session_id, sess
-
-
-
 def _error_text(e):
     """The provider's own explanation (never contains your API key)."""
     resp = getattr(e, "response", None)
     return getattr(resp, "text", None) or str(e)
+
+
+def _build_messages(history, text):
+    turns = [{"role": t.role, "content": t.content} for t in history[-MAX_HISTORY:]]
+    while turns and turns[0]["role"] != "user":   # conversation must start with the customer
+        turns.pop(0)
+    return bot.new_conversation() + turns + [{"role": "user", "content": text}]
+
 
 @app.get("/health")
 def health():
@@ -95,26 +95,17 @@ def chat(body: ChatIn, request: Request):
         raise HTTPException(400, "Please type a message.")
     _check_rate(_visitor(request))
 
-    session_id, sess = _get_session(body.session_id)
-    if sess["turns"] >= MAX_USER_TURNS:
-        raise HTTPException(400, "This chat is getting long. Please refresh to start a new one.")
-
-    messages = sess["messages"]
-    checkpoint = len(messages)
-    messages.append({"role": "user", "content": text})
+    messages = _build_messages(body.history, text)
     try:
         reply = bot.run_turn(messages)
     except RateLimitError as e:
-        del messages[checkpoint:]
         log.error("RATE LIMIT from AI provider: %s", _error_text(e))
         raise HTTPException(429, "We are getting a lot of questions right now. Please try again in a minute.")
     except OpenAIError as e:
-        del messages[checkpoint:]    # keep history clean so the visitor can retry
         log.error("AI provider error: %s", _error_text(e))
         raise HTTPException(503, "Sorry, the gift finder is busy right now. Please try again in a moment.")
-    sess["turns"] += 1
-    log.info("session=%s user=%r bot=%r", session_id[:8], text, reply[:200])
-    return ChatOut(session_id=session_id, reply=reply)
+    log.info("user=%r bot=%r", text, reply[:200])
+    return ChatOut(reply=reply)
 
 
 @app.get("/")
