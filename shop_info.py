@@ -39,9 +39,10 @@ def has_contact(info):
 
 
 def contact_block(info):
+    name = f"Shop: {info['shop_name']}\n" if info["shop_name"] else ""
+    if not has_contact(info):
+        return name + "SHOP CONTACT DETAILS: none configured."
     lines = []
-    if info["shop_name"]:
-        lines.append(f"Shop: {info['shop_name']}")
     if info["whatsapp"]:
         lines.append(f"WhatsApp: +{info['whatsapp']} (link: https://wa.me/{info['whatsapp']})")
     if info["phone"]:
@@ -52,8 +53,6 @@ def contact_block(info):
         lines.append(f"Website: {info['website']}")
     if info["address"]:
         lines.append(f"Address: {info['address']}")
-    if info["hours"]:
-        lines.append(f"Opening hours: {info['hours']}")
-    if not lines:
-        return "SHOP CONTACT DETAILS: none configured."
-    return "SHOP CONTACT DETAILS (use only these):\n" + "\n".join(lines)
+    lines.append(f"Opening hours: {info['hours']}" if info["hours"]
+                 else "Opening hours: not provided (say you do not have them; never guess)")
+    return name + "SHOP CONTACT DETAILS (use only these):\n" + "\n".join(lines)

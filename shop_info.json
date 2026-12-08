@@ -2,9 +2,9 @@
   "_help": "Fill in the shop's real details. Leave a field empty to skip it. whatsapp must be in international format, for example +92 300 1234567 (no leading 0).",
   "shop_name": "The Toy Gift Shop",
   "whatsapp": "+92 300 1234567",
-  "phone": "",
-  "email": "",
+  "phone": "+92 300 1234567",
+  "email": "email@email.com",
   "website": "",
   "address": "",
-  "hours": ""
+  "hours": "10 am to 6pm"
 }
