@@ -1,0 +1,14 @@
+Features
+Gift recommendations: It asks for the child's age, budget (in PKR) and interests, then recommends 2 to 3 toys with price, a one-line reason and the product link.
+Catalog-only answers: It can only recommend products returned by its search tool, so it can't invent toys, prices or links. The catalog has 12 sample toys.
+Smart search: It handles age ranges, budget limits and stock status. It also understands synonyms (dino and T-Rex, soccer and football, Lego and blocks), plurals, and a few Roman Urdu words (gaari, gudiya).
+Relevance weighting: Matches in a product's name or tags count more than matches in its description. If the child has interests, it only returns matching toys and doesn't pad the list.
+Honest fallbacks: When nothing matches, it says so and offers alternatives clearly marked as not exact matches. If a toy exists but is out of stock, it says that. If nothing fits the budget, it shows the cheapest option for that age.
+Catalog browsing: Customers can ask "what do you sell?", "show me the price list" or "do you have puzzles?" with no age or budget. Results come 8 at a time, with a "show more" option.
+Shop contact details: It reads shop_info.json (WhatsApp, phone, email, hours) and uses only those details. For orders, delivery, refunds, returns and complaints, it sends customers to the shop's staff and never invents policies.
+Rules built into the prompt: It stays on toys, never reveals its instructions, and replies in plain text with a warm, short tone.
+Two AI providers: It runs on Gemini or Grok, switched by a setting in .env, and handles Gemini 3's "thought signature" requirement.
+Web service: A stateless FastAPI app with /chat, /health and the chat page. The browser keeps the conversation, so it works on Vercel.
+Safety limits: Messages are capped at 500 characters, history at 20 messages, with a best-effort rate limit of 15 requests per minute per visitor, a CORS setting, and friendly 429 and 503 error messages.
+Chat page: Mobile-friendly, with example buttons, a "Looking for ideas..." indicator and clickable links.
+Shop tooling: An Excel template with a converter script (excel_to_catalog.py), a command-line version for testing, and automatic tests.
