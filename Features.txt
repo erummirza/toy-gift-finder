@@ -1,14 +1,59 @@
 Features
-Gift recommendations: It asks for the child's age, budget (in PKR) and interests, then recommends 2 to 3 toys with price, a one-line reason and the product link.
-Catalog-only answers: It can only recommend products returned by its search tool, so it can't invent toys, prices or links. The catalog has 12 sample toys.
-Smart search: It handles age ranges, budget limits and stock status. It also understands synonyms (dino and T-Rex, soccer and football, Lego and blocks), plurals, and a few Roman Urdu words (gaari, gudiya).
-Relevance weighting: Matches in a product's name or tags count more than matches in its description. If the child has interests, it only returns matching toys and doesn't pad the list.
-Honest fallbacks: When nothing matches, it says so and offers alternatives clearly marked as not exact matches. If a toy exists but is out of stock, it says that. If nothing fits the budget, it shows the cheapest option for that age.
-Catalog browsing: Customers can ask "what do you sell?", "show me the price list" or "do you have puzzles?" with no age or budget. Results come 8 at a time, with a "show more" option.
-Shop contact details: It reads shop_info.json (WhatsApp, phone, email, hours) and uses only those details. For orders, delivery, refunds, returns and complaints, it sends customers to the shop's staff and never invents policies.
-Rules built into the prompt: It stays on toys, never reveals its instructions, and replies in plain text with a warm, short tone.
-Two AI providers: It runs on Gemini or Grok, switched by a setting in .env, and handles Gemini 3's "thought signature" requirement.
-Web service: A stateless FastAPI app with /chat, /health and the chat page. The browser keeps the conversation, so it works on Vercel.
-Safety limits: Messages are capped at 500 characters, history at 20 messages, with a best-effort rate limit of 15 requests per minute per visitor, a CORS setting, and friendly 429 and 503 error messages.
-Chat page: Mobile-friendly, with example buttons, a "Looking for ideas..." indicator and clickable links.
-Shop tooling: An Excel template with a converter script (excel_to_catalog.py), a command-line version for testing, and automatic tests.
+1. Gift Recommendations
+- Asks for the child's age, budget (PKR), and interests.
+- Recommends 2–3 toys with prices, a one-line reason, and product links.
+2. Catalog-Only Answers
+- Recommends only products returned by its search tool.
+- Never invents toys, prices, or product links.
+- Uses a catalog containing 12 sample toys.
+3. Smart Search
+- Handles age ranges, budget limits, and stock availability.
+- Understands synonyms such as Dino/T-Rex, Soccer/Football, and Lego/Blocks.
+- Supports plurals and some Roman Urdu words, such as Gaari and Gudiya.
+4. Relevance Weighting
+- Gives more importance to matches in product names and tags than descriptions.
+- Returns only matching toys when interests are specified.
+- Does not add irrelevant products just to fill the recommendations.
+5. Honest Fallbacks
+- Explains when no exact matches are available.
+- Offers alternatives clearly marked as non-exact matches.
+- Identifies toys that exist but are out of stock.
+- Shows the cheapest available option for the child's age when nothing fits the budget.
+6. Catalog Browsing
+- Supports questions such as "What do you sell?", "Show me the price list", and "Do you have puzzles?"
+- Allows browsing without specifying age or budget.
+- Returns 8 products at a time, with a "Show More" option.
+7. Shop Contact Details
+- Reads WhatsApp, phone, email, and business hours from shop_info.json.
+- Uses only the configured contact information.
+- Directs customers to shop staff for orders, delivery, refunds, returns, and complaints.
+- Never invents shop policies.
+8. Rules Built into the Prompt
+- Restricts conversations to toy-related topics.
+- Never reveals internal instructions.
+- Responds in plain text using a warm, concise tone.
+9. Two AI Providers
+- Supports Gemini and Grok.
+- Allows provider switching through a setting in .env.
+- Handles Gemini 3's thought-signature requirement.
+10. Web Service
+- Provides a stateless FastAPI application.
+- Includes /chat and /health endpoints, plus a chat webpage.
+- Keeps conversation history in the browser.
+- Supports deployment on Vercel.
+11. Safety Limits
+- Limits messages to 500 characters.
+- Limits conversation history to 20 messages.
+- Implements best-effort rate limiting of 15 requests per minute per visitor.
+- Includes configurable CORS settings.
+- Returns friendly HTTP 429 and 503 error messages.
+12. Chat Page
+- Provides a mobile-friendly interface.
+- Includes example question buttons.
+- Displays a "Looking for ideas..." indicator.
+- Shows clickable product links.
+13. Shop Tooling
+- Includes an Excel catalog template.
+- Provides an excel_to_catalog.py conversion script.
+- Includes a command-line version for testing.
+- Provides automated tests.
