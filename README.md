@@ -121,6 +121,23 @@ The chatbot has been rigorously tested. Here is the full evaluation suite:
 59. Which one is better for learning? (refers to its previous answer)
 60. Thanks, bye!
 
+## Project structure
+gift_finder/
+├── app.py                    # FastAPI web API (/chat, /health, serves the UI)
+├── bot.py                    # LLM client, tools, system prompt, agent loop
+├── search.py                 # Synonym-aware product search and ranking
+├── shop_info.py              # Loads and validates shop contact details
+├── excel_to_catalog.py       # Excel to catalog.json converter
+├── gift_finder_multi.py      # Command-line chat for quick testing
+├── catalog.json              # Product data used by the bot
+├── shop_info.json            # Shop contact details
+├── static/index.html         # Chat web page
+├── test_search.py            # Search tests
+├── test_api.py               # API tests (fake model)
+├── test_tools.py             # Tool tests
+├── test_shop_info.py         # Contact validation tests
+└── pyproject.toml            # Dependencies (managed with uv)
+
 ## ⚠️ Before going live
 - [ ] Set `ALLOWED_ORIGINS` to the shop's website address (default allows all).
 - [ ] Replace example.com product links with real ones.
