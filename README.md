@@ -1,6 +1,33 @@
+![Gift Finder AI Banner](assets/hero-banner.png)
+
+<p align="center">
+  <img src="assets/logo.png" alt="Gift Finder AI Logo" width="140" />
+</p>
+
 # Toy Gift Shop - AI Gift Finder
 
 Chatbot that recommends toys by child's age, budget and interests. Built with FastAPI and Agentic AI principles.
+
+🔗 **Live Demo:** [Try Toy Gift Shop AI](YOUR_DEPLOYED_CHATBOT_LINK)  
+🎥 **Video Walkthrough:** [Watch Demo on Loom](YOUR_LOOM_VIDEO_LINK)
+
+---
+
+## 📱 App Preview
+
+<p align="center">
+  <img src="assets/app-preview.png" alt="Gift Finder AI Chat Interface" width="380" />
+</p>
+
+---
+
+## ⚙️ How It Works
+
+<p align="center">
+  <img src="assets/how-it-works.png" alt="How Gift Finder AI Works" width="650" />
+</p>
+
+---
 
 ## 🚀 Features
 1. **Gift Recommendations:** Asks for the child's age, budget (PKR), and interests. Recommends 2–3 toys with prices, a one-line reason, and product links.
@@ -18,6 +45,7 @@ Chatbot that recommends toys by child's age, budget and interests. Built with Fa
 13. **Shop Tooling:** Includes an Excel catalog template, `excel_to_catalog.py` conversion script, a command-line version for testing, and automated tests.
 
 ## 📁 Files
+- `assets/` - project graphics (`hero-banner.png`, `logo.png`, `app-preview.png`, `how-it-works.png`)
 - `bot.py` - the AI logic (model, tool, rules)
 - `search.py` - product search (synonyms, plurals, relevance)
 - `app.py` - web API (`/chat`, `/health`) and chat page
@@ -125,6 +153,11 @@ The chatbot has been rigorously tested. Here is the full evaluation suite:
 
 ```text
 gift_finder/
+├── assets/                   # README graphics and branding assets
+│   ├── app-preview.png
+│   ├── hero-banner.png
+│   ├── how-it-works.png
+│   └── logo.png
 ├── app.py                    # FastAPI web API (/chat, /health, serves the UI)
 ├── bot.py                    # LLM client, tools, system prompt, agent loop
 ├── search.py                 # Synonym-aware product search and ranking
@@ -141,10 +174,3 @@ gift_finder/
 ├── test_shop_info.py         # Contact validation tests
 ├── Toy_Gift_Shop_Products.xlsx  # Excel catalog template
 └── pyproject.toml            # Dependencies (managed with uv)
-```
-
-## ⚠️ Before going live
-- [ ] Set `ALLOWED_ORIGINS` to the shop's website address (default allows all).
-- [ ] Replace example.com product links with real ones.
-- [ ] Put API keys in the host's environment variables, never in Git.
-- [ ] Ensure `.env` and `.venv` are in `.gitignore`.
